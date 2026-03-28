@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .stat-card {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+    }
+    .stat-icon {
+        font-size: 3.5rem; 
+        position: absolute; 
+        right: -0.5rem; 
+        bottom: -1rem;
+        opacity: 0.15; 
+        z-index: 0;
+        transform: rotate(-10deg);
+        transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+    .stat-card:hover .stat-icon {
+        transform: rotate(0deg) scale(1.1);
+        opacity: 0.25;
+    }
+</style>
+
+<h2>Admin Dashboard</h2>
+
+<div class="stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; margin-top: 2rem;">
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 1.5rem 2rem; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden;">
+        <div style="position: relative; z-index: 1;">
+            <p style="margin: 0 0 0.5rem 0; opacity: 0.9; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600;">Partner Hospitals</p>
+            <h3 style="margin: 0; font-size: 2.5rem; font-weight: 800; line-height: 1;">{{ hospital_count }}</h3>
+        </div>
+        <div class="stat-icon">🏥</div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1.5rem 2rem; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden;">
+        <div style="position: relative; z-index: 1;">
+            <p style="margin: 0 0 0.5rem 0; opacity: 0.9; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600;">Registered Patients</p>
+            <h3 style="margin: 0; font-size: 2.5rem; font-weight: 800; line-height: 1;">{{ patient_count }}</h3>
+        </div>
+        <div class="stat-icon">👥</div>
+    </div>
+</div>
+
+<div style="margin-top: 2rem;">
+    <h3>All Appointments</h3>
+    <div class="card" style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>{{ appt.patient.name }}</td>
+                    <td>{{ appt.doctor.name }} ({{ appt.doctor.specialization }})</td>
+                    <td>{{ appt.time.strftime('%Y-%m-%d %I:%M %p') }}</td>
+                    <td><b>{{ appt.status }}</b></td>
+                    <td>
+                        <form action="{{ url_for('admin.update_status', appt_id=appt.id) }}" method="POST" style="display: flex; gap: 0.5rem;">
+                            <select name="status" class="form-control" style="padding: 0.25rem; font-size: 0.8rem; width:auto;">
+                                <option value="Scheduled" {% if appt.status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+                                <option value="Rescheduled" {% if appt.status == 'Rescheduled' %}selected{% endif %}>Rescheduled</option>
+                                <option value="Cancelled" {% if appt.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No appointments found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="margin-top: 3rem;">
+    <h3>Add Doctor</h3>
+    <div class="card">
+        <form action="{{ url_for('admin.add_doctor') }}" method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label>Doctor Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Specialization</label>
+                <input type="text" name="specialization" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Hospital</label>
+                <select name="hospital_id" class="form-control" required>
+                    {% for h in hospitals %}
+                        <option value="{{ h.id }}">{{ h.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Hours</label>
+                <input type="text" name="availability" class="form-control" value="09:00-17:00" required>
+            </div>
+            <div style="grid-column: span 2;">
+                <button type="submit" class="btn">Add Doctor</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div style="margin-top: 3rem;">
+    <h3>Add Hospital</h3>
+    <div class="card">
+        <form action="{{ url_for('admin.add_hospital') }}" method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label>Hospital Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Location/Address</label>
+                <input type="text" name="location" class="form-control" required>
+            </div>
+            <div style="grid-column: span 2;">
+                <button type="submit" class="btn">Add Hospital</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card auth-container">
+    <h2>Book Appointment</h2>
+    <p style="margin-top: 0.5rem; color: var(--secondary);">
+        <strong>Doctor:</strong> {{ doctor.name }} ({{ doctor.specialization }})<br>
+        <strong>Hospital:</strong> {{ doctor.hospital.name }}<br>
+        <strong>Available:</strong> {{ doctor.availability }}
+    </p>
+
+    <form method="POST" style="margin-top: 1.5rem;">
+        <div class="form-group">
+            <label>Select Date and Time</label>
+            <input type="datetime-local" name="time" class="form-control" required>
+            <small style="color: var(--secondary); display: block; margin-top: 0.25rem;">We recommend slots rounded to the nearest 30 mins.</small>
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Confirm Booking</button>
+    </form>
+</div>
+{% endblock %}
