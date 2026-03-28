@@ -15,7 +15,7 @@
 
 1. **Navigate to the root directory**:
    ```bash
-   cd C:/Users/vasan/.gemini/antigravity/scratch/hospital_system
+   cd C:/Users/vasan/desktop/hospital_system
    ```
 
 2. **Create a virtual environment (Recommended)**:
